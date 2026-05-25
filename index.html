@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Business Assistant | Powered by Claude</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#f5f4f0;min-height:100vh}
+.header{background:#fff;border-bottom:1px solid #e8e6e0;padding:1rem 1.5rem;display:flex;align-items:center;gap:12px}
+.logo{width:32px;height:32px;background:#1a1a2e;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.logo span{color:#e8d5b7;font-size:14px;font-weight:500}
+.header-title{font-size:15px;font-weight:500;color:#1a1a2e}
+.header-sub{font-size:12px;color:#888}
+.status{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:#2d9e6b}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.body{display:grid;grid-template-columns:200px 1fr;min-height:calc(100vh - 60px)}
+.sidebar{background:#fff;border-right:1px solid #e8e6e0;padding:1rem 0}
+.nav-label{font-size:10px;color:#aaa;padding:0 1rem;margin-bottom:6px;letter-spacing:0.08em;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 1rem;cursor:pointer;font-size:13px;color:#666;border-left:2px solid transparent;transition:all 0.15s}
+.nav-item:hover{background:#f5f4f0;color:#1a1a2e}
+.nav-item.active{color:#1a1a2e;background:#f5f4f0;border-left-color:#1a1a2e;font-weight:500}
+.nav-item i{font-size:15px}
+.main{padding:1.5rem}
+.tool-header{margin-bottom:1.25rem}
+.tool-title{font-size:16px;font-weight:500;color:#1a1a2e;margin-bottom:4px}
+.tool-desc{font-size:13px;color:#888}
+.input-area{background:#fff;border:1px solid #e8e6e0;border-radius:12px;padding:1rem;margin-bottom:1rem}
+.input-label{font-size:12px;color:#888;margin-bottom:6px;display:block}
+textarea{width:100%;border:1px solid #e8e6e0;border-radius:8px;padding:10px;font-size:13px;font-family:inherit;resize:vertical;min-height:90px;background:#f9f8f5;color:#1a1a2e}
+.options-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.opt-btn{padding:5px 12px;font-size:12px;border:1px solid #d8d6d0;border-radius:20px;cursor:pointer;background:transparent;color:#666;transition:all 0.15s}
+.opt-btn:hover,.opt-btn.selected{background:#1a1a2e;color:#e8d5b7;border-color:#1a1a2e}
+.run-btn{display:flex;align-items:center;gap:8px;padding:9px 20px;background:#1a1a2e;color:#e8d5b7;border:none;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;margin-top:12px;transition:opacity 0.15s}
+.run-btn:hover{opacity:0.85}
+.run-btn.loading{opacity:0.6;pointer-events:none}
+.output-area{background:#fff;border:1px solid #e8e6e0;border-radius:12px;padding:1rem;min-height:140px;display:none}
+.output-area.visible{display:block}
+.output-label{font-size:11px;color:#aaa;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.output-text{font-size:13px;color:#1a1a2e;line-height:1.7;white-space:pre-wrap}
+.copy-btn{margin-left:auto;background:none;border:1px solid #e8e6e0;border-radius:6px;padding:3px 10px;font-size:11px;cursor:pointer;color:#666;font-family:inherit}
+.copy-btn:hover{background:#f5f4f0}
+.api-bar{background:#f5f4f0;border-radius:8px;padding:10px 14px;margin-bottom:1.25rem;display:flex;align-items:center;gap:10px;font-size:12px}
+.api-input{flex:1;border:1px solid #e8e6e0;border-radius:6px;padding:6px 10px;font-size:12px;font-family:inherit;background:#fff;color:#1a1a2e}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="logo"><span>AI</span></div>
+  <div>
+    <div class="header-title">Business Assistant</div>
+    <div class="header-sub">Powered by Claude AI</div>
+  </div>
+  <div class="status"><span class="dot"></span> Live Demo</div>
+</div>
+<div class="body">
+  <div class="sidebar">
+    <div class="nav-label">Tools</div>
+    <div class="nav-item active" onclick="switchTool('email',this)"><i class="ti ti-mail"></i> Email Drafting</div>
+    <div class="nav-item" onclick="switchTool('summary',this)"><i class="ti ti-file-text"></i> Summarize Doc</div>
+    <div class="nav-item" onclick="switchTool('reply',this)"><i class="ti ti-message"></i> Customer Reply</div>
+    <div class="nav-item" onclick="switchTool('report',this)"><i class="ti ti-chart-bar"></i> Report Generator</div>
+    <div style="margin-top:1.5rem">
+      <div class="nav-label">Stats</div>
+      <div style="padding:0 1rem;font-size:12px;color:#888;line-height:1.8">
+        <div>Tasks done: <strong id="taskCount" style="color:#1a1a2e">0</strong></div>
+        <div>Time saved: <strong id="timeSaved" style="color:#1a1a2e">0 min</strong></div>
+      </div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="api-bar">
+      <i class="ti ti-key" style="font-size:15px;color:#888"></i>
+      <span style="color:#888">API Key:</span>
+      <input class="api-input" type="password" id="apiKey" placeholder="sk-ant-... (your Anthropic API key)">
+      <span id="keyStatus" style="color:#aaa;font-size:11px">not connected</span>
+    </div>
+    <div id="toolArea"></div>
+  </div>
+</div>
+<script>
+const tools={email:{title:'Email Drafting',desc:'Describe what you need and Claude drafts a professional email instantly.',placeholder:'e.g. Write a follow-up email to a client who has not responded to my proposal in 2 weeks.',options:['Follow-up','Proposal','Apology','Introduction'],optionPrompts:{'Follow-up':'Write a polite follow-up email to a client who has not responded to my proposal in 2 weeks.','Proposal':'Write a professional email proposing our AI automation services to a small business owner.','Apology':'Write a professional apology email to a client for a delay in project delivery.','Introduction':'Write an introduction email to a new potential client explaining what we do.'},btnText:'Draft Email',timeSave:15},summary:{title:'Document Summarizer',desc:'Paste any document or text and get a clear executive summary in seconds.',placeholder:'Paste your document, meeting notes, contract, or any long text here...',options:['Meeting Notes','Contract','Report','Article'],optionPrompts:{'Meeting Notes':'Summarize these meeting notes and list the key action items.','Contract':'Summarize this contract highlighting key obligations and red flags.','Report':'Summarize this report into 5 key bullet points.','Article':'Summarize this article into 3 short paragraphs.'},btnText:'Summarize',timeSave:20},reply:{title:'Customer Reply Generator',desc:'Paste a customer message and get a professional empathetic reply instantly.',placeholder:'Paste the customer message or complaint here...',options:['Complaint','Refund Request','Inquiry','Feedback'],optionPrompts:{'Complaint':'A customer is complaining about late delivery. Write a professional empathetic reply.','Refund Request':'A customer is requesting a refund. Write a helpful reply.','Inquiry':'A customer is asking about pricing. Write a clear informative reply.','Feedback':'A customer left positive feedback. Write a warm thank you reply.'},btnText:'Generate Reply',timeSave:10},report:{title:'Business Report Generator',desc:'Describe your data or topic and Claude generates a structured business report.',placeholder:'e.g. Generate a monthly performance report for a small e-commerce store...',options:['Monthly Report','Sales Summary','Project Update','Market Overview'],optionPrompts:{'Monthly Report':'Generate a professional monthly business performance report template.','Sales Summary':'Generate a Q1 sales summary report showing growth trends.','Project Update':'Generate a project status update report for a client.','Market Overview':'Generate a brief market overview report for AI automation.'},btnText:'Generate Report',timeSave:30}};
+let currentTool='email',taskCount=0,totalTimeSaved=0;
+function switchTool(key,el){document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));el.classList.add('active');currentTool=key;renderTool()}
+function renderTool(){const t=tools[currentTool];document.getElementById('toolArea').innerHTML=`<div class="tool-header"><div class="tool-title">${t.title}</div><div class="tool-desc">${t.desc}</div></div><div class="input-area"><label class="input-label">Quick templates</label><div class="options-row">${t.options.map(o=>`<button class="opt-btn" onclick="selectOption('${o}',this)">${o}</button>`).join('')}</div><label class="input-label" style="margin-top:12px">Your request</label><textarea id="userInput" placeholder="${t.placeholder}"></textarea><button class="run-btn" id="runBtn" onclick="runTool()"><i class="ti ti-sparkles"></i> ${t.btnText}</button></div><div class="output-area" id="outputArea"><div class="output-label"><i class="ti ti-check" style="color:#2d9e6b"></i> Claude output <button class="copy-btn" onclick="copyOutput()">Copy</button></div><div class="output-text" id="outputText"></div></div>`}
+function selectOption(opt,el){document.querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('selected'));el.classList.add('selected');document.getElementById('userInput').value=tools[currentTool].optionPrompts[opt]}
+async function runTool(){const input=document.getElementById('userInput').value.trim();if(!input)return;const apiKey=document.getElementById('apiKey').value.trim();const btn=document.getElementById('runBtn');const outputArea=document.getElementById('outputArea');const outputText=document.getElementById('outputText');btn.classList.add('loading');btn.innerHTML='<i class="ti ti-loader"></i> Working...';outputArea.classList.add('visible');outputText.textContent='Claude is thinking...';if(apiKey&&apiKey.startsWith('sk-ant')){document.getElementById('keyStatus').textContent='connected';document.getElementById('keyStatus').style.color='#2d9e6b';try{const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:800,messages:[{role:'user',content:input}]})});const data=await res.json();outputText.textContent=data.content?.[0]?.text||'No response received.'}catch(e){outputText.textContent='Error connecting. Please check your API key.'}}else{await new Promise(r=>setTimeout(r,1800));const demos={email:`Subject: Following Up on Our Proposal\n\nDear [Client Name],\n\nI hope this message finds you well. I wanted to follow up on the proposal I sent over a couple of weeks ago.\n\nI understand you may have a busy schedule, so I just wanted to check in and see if you had any questions or needed clarification.\n\nI remain very enthusiastic about working together and believe we can deliver real value to your business. Please let me know if there is a convenient time for a quick call this week.\n\nWarm regards,\n[Your Name]`,summary:`Executive Summary:\n\n• Key Point 1: The document outlines 3 primary objectives for Q2 growth\n• Key Point 2: Budget allocation approved for new team expansion\n• Key Point 3: Client satisfaction scores improved by 18% this quarter\n• Action Items: Schedule review by Friday, confirm vendor contracts by end of month\n• Decision Made: New project management tool adopted starting June 1st`,reply:`Dear [Customer Name],\n\nThank you for reaching out and I sincerely apologize for the inconvenience.\n\nI completely understand your frustration and want to assure you we take this seriously. I have looked into your case and am personally ensuring this gets resolved today.\n\nHere is what I will do for you: [specific resolution]. You can expect [outcome] within [timeframe].\n\nThank you for your patience and for giving us the opportunity to make this right.\n\nSincerely,\n[Your Name]`,report:`MONTHLY BUSINESS PERFORMANCE REPORT\n\nPeriod: [Month Year]\n\nEXECUTIVE SUMMARY\nOverall performance exceeded targets with strong growth across key metrics.\n\nKEY METRICS\n• Total Revenue: $[X] (+15% vs last month)\n• New Clients: [X]\n• Retention Rate: [X]%\n\nHIGHLIGHTS\n• Delivered 3 major client projects on time\n• Launched new AI automation service\n• Achieved highest customer satisfaction score\n\nNEXT MONTH GOALS\n• Target 20% revenue growth\n• Onboard 5 new clients\n• Launch updated service packages`};outputText.textContent=demos[currentTool]}btn.classList.remove('loading');btn.innerHTML=`<i class="ti ti-sparkles"></i> ${tools[currentTool].btnText}`;taskCount++;totalTimeSaved+=tools[currentTool].timeSave;document.getElementById('taskCount').textContent=taskCount;document.getElementById('timeSaved').textContent=totalTimeSaved+' min'}
+function copyOutput(){navigator.clipboard.writeText(document.getElementById('outputText').textContent).then(()=>{const b=document.querySelector('.copy-btn');b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',2000)})}
+renderTool();
+</script>
+</body>
+</html>
